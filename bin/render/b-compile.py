@@ -11,8 +11,11 @@
 two targets. the CODEX AGENTS are described below. the GLOBAL PREAMBLE carries
 the handful of rules that must hold in EVERY session, including the ones where
 no brain skill is ever loaded and none of the store is reachable: those render
-from their principles into a marked block in ~/.claude/CLAUDE.md, so the always-on
-copy cannot say something the principle does not
+from their principles into a marked block in the global agents file, so the
+always-on copy cannot say something the principle does not. inside a home
+checkout that file is home's `dotfiles/agents.md`, which home links to
+~/.claude/CLAUDE.md and ~/.codex/AGENTS.md; a brain checked out alone writes
+~/.claude/CLAUDE.md
 
 the brain SKILLS are universal (same SKILL.md in claude, codex, and ~/.agents)
 so they need no compilation - they symlink raw. the AGENTS differ per surface:
@@ -60,14 +63,19 @@ PREAMBLE_PRINCIPLES = (
     "principle-43-report-state-not-changelog",
     "principle-61-private-infra-stays-out-of-tracked-files",
 )
-# where the preamble lives: the claude config dir, and the file in it the build writes into
-PREAMBLE_DIR = Path.home() / ".claude"
-PREAMBLE_FILE = PREAMBLE_DIR / "CLAUDE.md"
-# claude is in use on this machine when its config dir exists. read once, here,
-# because GeneratedFile.emit creates out_dir before it asks for the targets
+# the global agents file of the home checkout this brain sits in. home links it into
+# every agent's config, so the build writes the tracked file, never through a link
+HOME_AGENTS = LAYOUT.root.parent / "dotfiles" / "agents.md"
+# claude's own global file, for a brain checked out outside a home checkout
+CLAUDE_GLOBAL = Path.home() / ".claude" / "CLAUDE.md"
+# where the preamble lives: the folder and the file the build writes into
+PREAMBLE_FILE = HOME_AGENTS if HOME_AGENTS.exists() else CLAUDE_GLOBAL
+PREAMBLE_DIR = PREAMBLE_FILE.parent
+# a surface exists when home tracks the file or claude's config dir does. read once,
+# here, because GeneratedFile.emit creates out_dir before it asks for the targets
 PREAMBLE_SURFACE = PREAMBLE_DIR.is_dir()
 # only the span between these two lines belongs to the build; every other byte of
-# that file is his (P09)
+# the preamble file is his (P09)
 MARK_OPEN = "<!-- GENERATED from the brain - do not hand-edit -->"
 MARK_CLOSE = "<!-- END GENERATED -->"
 # the `## rule` section of a principle, up to the next `##` heading
